@@ -1,0 +1,88 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Orbel\Capsule\Tests;
+
+use InvalidArgumentException;
+use Orbel\Capsule\InstallCommand;
+use Orbel\Console\Arguments;
+use Orbel\Console\Output;
+use PHPUnit\Framework\TestCase;
+
+final class InstallCommandTest extends TestCase
+{
+    private string $project;
+
+    protected function setUp(): void
+    {
+        $this->project = sys_get_temp_dir() . '/orbel-capsule-' . bin2hex(random_bytes(4));
+        mkdir($this->project);
+        file_put_contents($this->project . '/.env', "APP_ENV=local\nPHP_VERSION=8.2\nDB_PASSWORD=mine\n");
+    }
+
+    protected function tearDown(): void
+    {
+        foreach (['compose.yaml', '.env'] as $file) {
+            if (is_file($this->project . '/' . $file)) {
+                unlink($this->project . '/' . $file);
+            }
+        }
+
+        rmdir($this->project);
+    }
+
+    public function testItWritesTheApiAndTheChosenServices(): void
+    {
+        $exitCode = $this->install('--php=8.5', '--with=postgres,redis');
+
+        $compose = (string) file_get_contents($this->project . '/compose.yaml');
+        self::assertSame(0, $exitCode);
+        self::assertStringContainsString('PHP_VERSION: ${PHP_VERSION:-8.4}', $compose);
+        self::assertStringContainsString('image: postgres:', $compose);
+        self::assertStringContainsString('image: redis:', $compose);
+        self::assertStringNotContainsString('mysql', $compose);
+        self::assertStringEndsWith("volumes:\n  postgres:\n  redis:\n", $compose);
+    }
+
+    public function testItSetsThePhpVersionAndKeepsTheProjectValues(): void
+    {
+        $this->install('--php=8.5', '--with=postgres');
+
+        $env = (string) file_get_contents($this->project . '/.env');
+        self::assertStringContainsString("PHP_VERSION=8.5\n", $env);
+        self::assertStringContainsString("DB_PASSWORD=mine\n", $env);
+        self::assertStringContainsString("DB_HOST=postgres\n", $env);
+        self::assertStringNotContainsString('PHP_VERSION=8.2', $env);
+    }
+
+    public function testWithoutServicesOnlyTheApiIsWritten(): void
+    {
+        $this->install();
+
+        self::assertStringNotContainsString("\nvolumes:\n", (string) file_get_contents($this->project . '/compose.yaml'));
+    }
+
+    public function testAnUnsupportedPhpVersionIsRejected(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        $this->install('--php=7.4');
+    }
+
+    public function testAnUnknownServiceIsRejected(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('Unknown service "mongo"');
+
+        $this->install('--with=mongo');
+    }
+
+    private function install(string ...$argv): int
+    {
+        $stream = fopen('php://memory', 'w+');
+        self::assertNotFalse($stream);
+
+        return (new InstallCommand($this->project))->run(Arguments::parse(array_values($argv)), new Output($stream));
+    }
+}

@@ -1,0 +1,59 @@
+{
+    "name": "orbel/capsule",
+    "description": "Docker environment for Orbel projects: choose the PHP version and add PostgreSQL, MySQL or Redis in one command.",
+    "type": "library",
+    "license": "MIT",
+    "keywords": [
+        "orbel",
+        "capsule",
+        "docker",
+        "frankenphp",
+        "compose"
+    ],
+    "homepage": "https://github.com/orbelhq/capsule",
+    "support": {
+        "issues": "https://github.com/orbelhq/php-framework/issues",
+        "source": "https://github.com/orbelhq/capsule"
+    },
+    "require": {
+        "php": ">=8.2",
+        "orbel/framework": "^0.1"
+    },
+    "require-dev": {
+        "friendsofphp/php-cs-fixer": "^3.64",
+        "phpstan/phpstan": "^2.0",
+        "phpstan/phpstan-strict-rules": "^2.0",
+        "phpunit/phpunit": "^11.4"
+    },
+    "autoload": {
+        "psr-4": {
+            "Orbel\\Capsule\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Orbel\\Capsule\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "check": [
+            "php-cs-fixer check --diff --show-progress=none",
+            "phpstan analyse --no-progress",
+            "phpunit --no-progress"
+        ]
+    },
+    "extra": {
+        "orbel": {
+            "commands": [
+                "Orbel\\Capsule\\InstallCommand"
+            ]
+        },
+        "branch-alias": {
+            "dev-main": "1.x-dev"
+        }
+    },
+    "config": {
+        "sort-packages": true
+    },
+    "minimum-stability": "stable"
+}
