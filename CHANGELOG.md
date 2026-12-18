@@ -5,8 +5,14 @@ All notable changes to `orbel/capsule` are documented here, following
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-18
+
 ### Added
 
 - `orbel capsule:install --php=8.2|8.3|8.4|8.5 --with=postgres,mysql,redis`: writes `compose.yaml` and the `.env` keys.
 - FrankenPHP image in worker mode with `dev` and `prod` targets, PHP version from `PHP_VERSION`.
 - PostgreSQL 17, MySQL 8.4 and Redis 7 services.
+- Requires `orbel/framework` ^0.2, which runs the commands declared by installed packages.
+
+[Unreleased]: https://github.com/orbelhq/capsule/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/orbelhq/capsule/releases/tag/v0.2.0
