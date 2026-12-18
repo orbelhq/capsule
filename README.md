@@ -1,9 +1,20 @@
 # Orbel Capsule
 
-Docker environment for [Orbel](https://github.com/orbelhq/php-framework) projects. Pick the PHP version,
-add PostgreSQL, MySQL or Redis, and start everything with one command. Docker is the only requirement.
+[![CI](https://github.com/orbelhq/capsule/actions/workflows/ci.yml/badge.svg)](https://github.com/orbelhq/capsule/actions/workflows/ci.yml)
+[![Latest version](https://img.shields.io/packagist/v/orbel/capsule)](https://packagist.org/packages/orbel/capsule)
+[![License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-## Install
+**Ship APIs at the speed of thought.**
+
+## About
+
+Capsule is the Docker environment of [Orbel](https://github.com/orbelhq/php-framework) projects.
+One command picks your PHP version and adds the services you need, such as PostgreSQL, MySQL or Redis.
+Docker is the only thing to install on your machine.
+
+## Getting Started
+
+Install Capsule in your project, describe your environment, then start it:
 
 ```bash
 composer require orbel/capsule --dev
@@ -11,34 +22,45 @@ composer require orbel/capsule --dev
 ./orbel up
 ```
 
-The API answers on http://localhost:8000.
+Your API answers on http://localhost:8000.
 
-## What `capsule:install` does
+## What `capsule:install` Does
 
-- Writes `compose.yaml`: the `api` service (FrankenPHP in worker mode, code mounted, workers restarted on
-  every change) and the services named in `--with`.
-- Adds the matching keys to `.env` and `.env.example` (`PHP_VERSION`, `DB_*`, `REDIS_HOST`) without touching
-  the others.
+- It writes `compose.yaml` with the `api` service, FrankenPHP in worker mode with your code mounted and
+  reloaded on every change, plus the services you asked for.
+- It adds the matching keys to `.env` and `.env.example` (`PHP_VERSION`, `DB_*`, `REDIS_HOST`) and
+  leaves your other keys untouched.
 
 | Option | Values | Default |
 | --- | --- | --- |
 | `--php` | `8.2`, `8.3`, `8.4`, `8.5` | `8.4` |
-| `--with` | `postgres`, `mysql`, `redis`, comma separated | none |
-| `--json` | machine readable output | off |
+| `--with` | `postgres`, `mysql`, `redis`, separated by commas | none |
+| `--json` | Machine-readable output | off |
 
-Run the command again to change the services; `compose.yaml` is rewritten.
+Run the command again at any time to change the services: `compose.yaml` is written again.
 
-## Change the PHP version
+## Services
 
-Set `PHP_VERSION` in `.env`, then rebuild:
+| Service | Image | Connection from the API |
+| --- | --- | --- |
+| PostgreSQL | `postgres:17-alpine` | host `postgres`, port 5432 |
+| MySQL | `mysql:8.4` | host `mysql`, port 3306 |
+| Redis | `redis:7-alpine` | host `redis`, port 6379 |
+
+Data is kept in Docker volumes, so it survives a restart.
+
+## Changing the PHP Version
+
+Set `PHP_VERSION` in `.env`, then rebuild the image:
 
 ```bash
-docker compose build api && ./orbel up
+docker compose build api
+./orbel up
 ```
 
-## Production image
+## Production Image
 
-The same Dockerfile has a `prod` target: dependencies without dev tools, optimised autoloader, no root user.
+The same Dockerfile has a `prod` target: no development tools, an optimised autoloader and no root user.
 
 ```bash
 docker build -f vendor/orbel/capsule/runtime/Dockerfile --target prod --build-arg PHP_VERSION=8.4 -t my-api .
@@ -46,9 +68,18 @@ docker build -f vendor/orbel/capsule/runtime/Dockerfile --target prod --build-ar
 
 ## Contributing
 
-Read [CONTRIBUTING.md](CONTRIBUTING.md). Issues are open on
-[orbelhq/php-framework](https://github.com/orbelhq/php-framework/issues).
+Thank you for considering contributing! Read [CONTRIBUTING.md](CONTRIBUTING.md). Questions and bugs go
+to the [issues of the core](https://github.com/orbelhq/php-framework/issues).
+
+## Code of Conduct
+
+Please read and respect the [Code of Conduct](https://github.com/orbelhq/.github/blob/main/CODE_OF_CONDUCT.md).
+
+## Security Vulnerabilities
+
+Please do not open a public issue for a security problem: follow the
+[security policy](https://github.com/orbelhq/php-framework/security/policy).
 
 ## License
 
-MIT
+Open source software licensed under the [MIT license](LICENSE).
