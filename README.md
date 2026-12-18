@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/art/orbel-logotype-reverse.svg">
+    <img src=".github/art/orbel-logotype.svg" alt="Orbel" width="260">
+  </picture>
+</p>
+
 # Orbel Capsule
 
 [![CI](https://github.com/orbelhq/capsule/actions/workflows/ci.yml/badge.svg)](https://github.com/orbelhq/capsule/actions/workflows/ci.yml)
