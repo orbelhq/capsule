@@ -5,6 +5,12 @@ All notable changes to `orbel/capsule` are documented here, following
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-19
+
+### Changed
+
+- Requires `orbel/framework` `^0.7`.
+
 ## [0.6.0] - 2026-12-19
 
 ### Changed
@@ -63,7 +69,8 @@ All notable changes to `orbel/capsule` are documented here, following
 - PostgreSQL 17, MySQL 8.4 and Redis 7 services.
 - Requires `orbel/framework` ^0.2, which runs the commands declared by installed packages.
 
-[Unreleased]: https://github.com/orbelhq/capsule/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/orbelhq/capsule/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/orbelhq/capsule/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/orbelhq/capsule/compare/v0.5.1...v0.6.0
 [0.5.1]: https://github.com/orbelhq/capsule/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/orbelhq/capsule/compare/v0.4.1...v0.5.0
