@@ -24,7 +24,9 @@ final class Compose
             return $yaml;
         }
 
-        return $yaml . "\nvolumes:\n" . implode('', array_map(static fn(string $service): string => "  {$service}:\n", $services));
+        $volumes = array_map(static fn(string $service): string => "  {$service}:\n", $services);
+
+        return $yaml . "\nvolumes:\n" . implode('', $volumes);
     }
 
     private static function stub(string $name): string
