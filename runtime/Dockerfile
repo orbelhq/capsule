@@ -23,6 +23,7 @@ COPY <<'CADDY' /etc/frankenphp/Caddyfile
 
 {$SERVER_NAME::8000} {
 	root * public/
+	header -Server
 	encode zstd br gzip
 	php_server
 }

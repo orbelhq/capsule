@@ -43,6 +43,8 @@ final class InstallCommandTest extends TestCase
         self::assertStringContainsString('image: redis:', $compose);
         self::assertStringNotContainsString('mysql', $compose);
         self::assertStringEndsWith("volumes:\n  postgres:\n  redis:\n", $compose);
+        self::assertStringContainsString('"127.0.0.1:${DB_PORT:-5432}:5432"', $compose);
+        self::assertStringNotContainsString('- "${', $compose);
     }
 
     public function testItSetsThePhpVersionAndKeepsTheProjectValues(): void
@@ -54,6 +56,15 @@ final class InstallCommandTest extends TestCase
         self::assertStringContainsString("DB_PASSWORD=mine\n", $env);
         self::assertStringContainsString("DB_HOST=postgres\n", $env);
         self::assertStringNotContainsString('PHP_VERSION=8.2', $env);
+    }
+
+    public function testANewDatabaseGetsARandomPassword(): void
+    {
+        file_put_contents($this->project . '/.env', "APP_ENV=local\n");
+        $this->install('--with=mysql');
+
+        $env = (string) file_get_contents($this->project . '/.env');
+        self::assertMatchesRegularExpression('/^DB_PASSWORD=[0-9a-f]{32}$/m', $env);
     }
 
     public function testWithoutServicesOnlyTheApiIsWritten(): void

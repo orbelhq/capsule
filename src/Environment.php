@@ -20,7 +20,7 @@ final class Environment
         $database = in_array('postgres', $services, true) ? 'postgres' : (in_array('mysql', $services, true) ? 'mysql' : null);
 
         if ($database !== null) {
-            $keys += ['DB_CONNECTION' => $database, 'DB_HOST' => $database, 'DB_DATABASE' => 'orbel', 'DB_USERNAME' => 'orbel', 'DB_PASSWORD' => 'secret'];
+            $keys += ['DB_CONNECTION' => $database, 'DB_HOST' => $database, 'DB_DATABASE' => 'orbel', 'DB_USERNAME' => 'orbel', 'DB_PASSWORD' => bin2hex(random_bytes(16))];
         }
 
         if (in_array('redis', $services, true)) {
