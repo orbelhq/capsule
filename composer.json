@@ -17,7 +17,7 @@
     },
     "require": {
         "php": ">=8.2",
-        "orbel/framework": "^0.3"
+        "orbel/framework": "^0.4"
     },
     "require-dev": {
         "friendsofphp/php-cs-fixer": "^3.64",
