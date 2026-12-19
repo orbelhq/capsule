@@ -71,7 +71,9 @@ final class InstallCommandTest extends TestCase
     {
         $this->install();
 
-        self::assertStringNotContainsString("\nvolumes:\n", (string) file_get_contents($this->project . '/compose.yaml'));
+        $compose = (string) file_get_contents($this->project . '/compose.yaml');
+
+        self::assertStringNotContainsString("\nvolumes:\n", $compose);
     }
 
     public function testAnUnsupportedPhpVersionIsRejected(): void

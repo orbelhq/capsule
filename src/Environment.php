@@ -17,10 +17,20 @@ final class Environment
     public static function keys(string $php, array $services): array
     {
         $keys = ['PHP_VERSION' => $php];
-        $database = in_array('postgres', $services, true) ? 'postgres' : (in_array('mysql', $services, true) ? 'mysql' : null);
+        $database = match (true) {
+            in_array('postgres', $services, true) => 'postgres',
+            in_array('mysql', $services, true) => 'mysql',
+            default => null,
+        };
 
         if ($database !== null) {
-            $keys += ['DB_CONNECTION' => $database, 'DB_HOST' => $database, 'DB_DATABASE' => 'orbel', 'DB_USERNAME' => 'orbel', 'DB_PASSWORD' => bin2hex(random_bytes(16))];
+            $keys += [
+                'DB_CONNECTION' => $database,
+                'DB_HOST' => $database,
+                'DB_DATABASE' => 'orbel',
+                'DB_USERNAME' => 'orbel',
+                'DB_PASSWORD' => bin2hex(random_bytes(16)),
+            ];
         }
 
         if (in_array('redis', $services, true)) {

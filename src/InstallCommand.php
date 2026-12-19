@@ -33,7 +33,8 @@ final readonly class InstallCommand implements Command
     public function run(Arguments $arguments, Output $output): int
     {
         $php = $this->option($arguments, 'php', '8.4');
-        $services = array_values(array_filter(explode(',', $this->option($arguments, 'with', '')), static fn(string $service): bool => $service !== ''));
+        $with = explode(',', $this->option($arguments, 'with', ''));
+        $services = array_values(array_filter($with, static fn(string $service): bool => $service !== ''));
         $this->validate($php, $services);
 
         file_put_contents($this->basePath . '/compose.yaml', Compose::render($services));
@@ -45,7 +46,11 @@ final readonly class InstallCommand implements Command
 
         $arguments->json()
             ? $output->json(['php' => $php, 'services' => $services, 'file' => 'compose.yaml'])
-            : $output->line(sprintf('compose.yaml written for PHP %s%s. Start it with: orbel up', $php, $services === [] ? '' : ' with ' . implode(', ', $services)));
+            : $output->line(sprintf(
+                'compose.yaml written for PHP %s%s. Start it with: orbel up',
+                $php,
+                $services === [] ? '' : ' with ' . implode(', ', $services),
+            ));
 
         return 0;
     }
@@ -63,13 +68,18 @@ final readonly class InstallCommand implements Command
     private function validate(string $php, array $services): void
     {
         if (!in_array($php, self::PHP_VERSIONS, true)) {
-            throw new InvalidArgumentException(sprintf('PHP %s is not supported; use %s.', $php, implode(', ', self::PHP_VERSIONS)));
+            $supported = implode(', ', self::PHP_VERSIONS);
+
+            throw new InvalidArgumentException(sprintf('PHP %s is not supported; use %s.', $php, $supported));
         }
 
         $unknown = array_diff($services, self::SERVICES);
 
         if ($unknown !== []) {
-            throw new InvalidArgumentException(sprintf('Unknown service "%s"; use %s.', implode('", "', $unknown), implode(', ', self::SERVICES)));
+            $names = implode('", "', $unknown);
+            $known = implode(', ', self::SERVICES);
+
+            throw new InvalidArgumentException(sprintf('Unknown service "%s"; use %s.', $names, $known));
         }
     }
 }
