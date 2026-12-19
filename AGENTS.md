@@ -42,7 +42,7 @@ In a project created from `orbel/php`, point Composer to your clone, then run th
 ```bash
 composer config repositories.capsule path ../capsule
 composer require orbel/capsule:@dev --dev
-./orbel capsule:install --with=postgres && ./orbel up
+orbel capsule:install --with=postgres && orbel up
 ```
 
 ## Rules

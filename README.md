@@ -25,8 +25,8 @@ Install Capsule in your project, describe your environment, then start it:
 
 ```bash
 composer require orbel/capsule --dev
-./orbel capsule:install --php=8.4 --with=postgres,redis
-./orbel up
+orbel capsule:install --php=8.4 --with=postgres,redis
+orbel up
 ```
 
 Your API answers on http://localhost:8000.
@@ -62,7 +62,7 @@ Set `PHP_VERSION` in `.env`, then rebuild the image:
 
 ```bash
 docker compose build api
-./orbel up
+orbel up
 ```
 
 ## Production Image
