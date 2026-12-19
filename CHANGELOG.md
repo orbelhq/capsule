@@ -5,6 +5,14 @@ All notable changes to `orbel/capsule` are documented here, following
 
 ## [Unreleased]
 
+### Security
+
+- Every service publishes its port on `127.0.0.1` only: the API, the database and Redis of a prototype are
+  no longer reachable from the local network.
+- `capsule:install` writes a random `DB_PASSWORD` (32 hex characters) instead of `secret`, and the database
+  services refuse to start without one.
+- Caddy no longer sends the `Server` header.
+
 ## [0.5.0] - 2026-12-19
 
 ### Changed
