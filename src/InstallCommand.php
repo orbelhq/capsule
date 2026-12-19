@@ -45,7 +45,7 @@ final readonly class InstallCommand implements Command
 
         $arguments->json()
             ? $output->json(['php' => $php, 'services' => $services, 'file' => 'compose.yaml'])
-            : $output->line(sprintf('compose.yaml written for PHP %s%s. Start it with: ./orbel up', $php, $services === [] ? '' : ' with ' . implode(', ', $services)));
+            : $output->line(sprintf('compose.yaml written for PHP %s%s. Start it with: orbel up', $php, $services === [] ? '' : ' with ' . implode(', ', $services)));
 
         return 0;
     }
