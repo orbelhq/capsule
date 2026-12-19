@@ -13,3 +13,8 @@
       - path: .env
         required: false
     tty: true
+    healthcheck:
+      test: ["CMD", "php", "-r", "exit(@file_get_contents('http://localhost:8000/health') === false ? 1 : 0);"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
