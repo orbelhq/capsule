@@ -5,6 +5,11 @@ All notable changes to `orbel/capsule` are documented here, following
 
 ## [Unreleased]
 
+### Security
+
+- `capsule:install` no longer copies the database password it draws into `.env.example`, a file kept in git: there
+  it writes `DB_PASSWORD=` empty, and only `.env` holds the password.
+
 ## [1.0.0] - 2026-12-20
 
 The first stable version, with `orbel/framework` 1.0.

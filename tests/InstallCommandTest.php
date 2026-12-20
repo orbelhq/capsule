@@ -23,7 +23,7 @@ final class InstallCommandTest extends TestCase
 
     protected function tearDown(): void
     {
-        foreach (['compose.yaml', '.env'] as $file) {
+        foreach (['compose.yaml', '.env', '.env.example'] as $file) {
             if (is_file($this->project . '/' . $file)) {
                 unlink($this->project . '/' . $file);
             }
@@ -65,6 +65,16 @@ final class InstallCommandTest extends TestCase
 
         $env = (string) file_get_contents($this->project . '/.env');
         self::assertMatchesRegularExpression('/^DB_PASSWORD=[0-9a-f]{32}$/m', $env);
+    }
+
+    public function testTheExampleFileNamesThePasswordWithoutGivingIt(): void
+    {
+        file_put_contents($this->project . '/.env.example', "APP_ENV=local\n");
+        $this->install('--with=postgres');
+
+        $example = (string) file_get_contents($this->project . '/.env.example');
+        self::assertStringContainsString("DB_HOST=postgres\n", $example);
+        self::assertMatchesRegularExpression('/^DB_PASSWORD=$/m', $example);
     }
 
     public function testWithoutServicesOnlyTheApiIsWritten(): void
