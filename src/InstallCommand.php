@@ -40,9 +40,9 @@ final readonly class InstallCommand implements Command
         file_put_contents($this->basePath . '/compose.yaml', Compose::render($services));
         $env = Environment::keys($php, $services);
 
-        foreach (['.env', '.env.example'] as $file) {
-            Environment::merge($this->basePath . '/' . $file, $env);
-        }
+        Environment::merge($this->basePath . '/.env', $env);
+        // .env.example is committed: it names the password without giving it.
+        Environment::merge($this->basePath . '/.env.example', array_intersect_key(['DB_PASSWORD' => ''], $env) + $env);
 
         $arguments->json()
             ? $output->json(['php' => $php, 'services' => $services, 'file' => 'compose.yaml'])
