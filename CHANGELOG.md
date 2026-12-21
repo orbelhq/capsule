@@ -5,6 +5,11 @@ All notable changes to `orbel/capsule` are documented here, following
 
 ## [Unreleased]
 
+### Changed
+
+- Requires PHP 8.4 or later and `orbel/framework` `^1.2`. `capsule:install --php` takes `8.4` or `8.5`: the image
+  runs the PHP version that the project requires. CI runs on PHP 8.4 and 8.5; the code follows PER Coding Style 3.0.
+
 ### Security
 
 - `capsule:install` no longer copies the database password it draws into `.env.example`, a file kept in git: there

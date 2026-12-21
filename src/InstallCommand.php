@@ -8,28 +8,32 @@ use InvalidArgumentException;
 use Orbel\Console\Arguments;
 use Orbel\Console\Command;
 use Orbel\Console\Output;
+use Override;
 
 /**
  * `orbel capsule:install --php=8.4 --with=postgres,redis` writes compose.yaml and the matching .env keys.
  */
 final readonly class InstallCommand implements Command
 {
-    private const PHP_VERSIONS = ['8.2', '8.3', '8.4', '8.5'];
+    private const array PHP_VERSIONS = ['8.4', '8.5'];
 
-    private const SERVICES = ['postgres', 'mysql', 'redis'];
+    private const array SERVICES = ['postgres', 'mysql', 'redis'];
 
     public function __construct(private string $basePath) {}
 
+    #[Override]
     public function name(): string
     {
         return 'capsule:install';
     }
 
+    #[Override]
     public function description(): string
     {
-        return 'Write compose.yaml: --php=8.2|8.3|8.4|8.5, --with=postgres,mysql,redis';
+        return 'Write compose.yaml: --php=8.4|8.5, --with=postgres,mysql,redis';
     }
 
+    #[Override]
     public function run(Arguments $arguments, Output $output): int
     {
         $php = $this->option($arguments, 'php', '8.4');
@@ -44,13 +48,12 @@ final readonly class InstallCommand implements Command
         // .env.example is committed: it names the password without giving it.
         Environment::merge($this->basePath . '/.env.example', array_intersect_key(['DB_PASSWORD' => ''], $env) + $env);
 
-        $arguments->json()
-            ? $output->json(['php' => $php, 'services' => $services, 'file' => 'compose.yaml'])
-            : $output->line(sprintf(
-                'compose.yaml written for PHP %s%s. Start it with: orbel up',
-                $php,
-                $services === [] ? '' : ' with ' . implode(', ', $services),
-            ));
+        $text = sprintf(
+            'compose.yaml written for PHP %s%s. Start it with: orbel up',
+            $php,
+            $services === [] ? '' : ' with ' . implode(', ', $services),
+        );
+        $output->result($arguments, ['php' => $php, 'services' => $services, 'file' => 'compose.yaml'], $text);
 
         return 0;
     }

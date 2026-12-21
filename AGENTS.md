@@ -47,6 +47,6 @@ orbel capsule:install --with=postgres && orbel up
 
 ## Rules
 
-- Same rules as the core: PHPStan max, PER-CS 2.0, a blank line before each block and each exit, PHP 8.2.
+- Same rules as the core: PHPStan max, PER-CS 3.0, a blank line before each block and each exit, PHP 8.4.
 - Keep it small: no option or service that nobody uses yet.
 - A task is finished only when `composer check` passes. A pull request holds exactly one commit.

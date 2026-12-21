@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 
-# The PHP version comes from PHP_VERSION in .env (8.2, 8.3, 8.4 or 8.5).
+# The PHP version comes from PHP_VERSION in .env (8.4 or 8.5).
 ARG PHP_VERSION=8.4
 
 FROM dunglas/frankenphp:1-php${PHP_VERSION} AS base
