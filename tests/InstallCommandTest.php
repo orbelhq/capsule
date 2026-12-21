@@ -8,19 +8,22 @@ use InvalidArgumentException;
 use Orbel\Capsule\InstallCommand;
 use Orbel\Console\Arguments;
 use Orbel\Console\Output;
+use Override;
 use PHPUnit\Framework\TestCase;
 
 final class InstallCommandTest extends TestCase
 {
     private string $project;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->project = sys_get_temp_dir() . '/orbel-capsule-' . bin2hex(random_bytes(4));
         mkdir($this->project);
-        file_put_contents($this->project . '/.env', "APP_ENV=local\nPHP_VERSION=8.2\nDB_PASSWORD=mine\n");
+        file_put_contents($this->project . '/.env', "APP_ENV=local\nPHP_VERSION=8.4\nDB_PASSWORD=mine\n");
     }
 
+    #[Override]
     protected function tearDown(): void
     {
         foreach (['compose.yaml', '.env', '.env.example'] as $file) {
@@ -55,7 +58,7 @@ final class InstallCommandTest extends TestCase
         self::assertStringContainsString("PHP_VERSION=8.5\n", $env);
         self::assertStringContainsString("DB_PASSWORD=mine\n", $env);
         self::assertStringContainsString("DB_HOST=postgres\n", $env);
-        self::assertStringNotContainsString('PHP_VERSION=8.2', $env);
+        self::assertStringNotContainsString('PHP_VERSION=8.4', $env);
     }
 
     public function testANewDatabaseGetsARandomPassword(): void
@@ -106,6 +109,6 @@ final class InstallCommandTest extends TestCase
         $stream = fopen('php://memory', 'w+');
         self::assertNotFalse($stream);
 
-        return (new InstallCommand($this->project))->run(Arguments::parse(array_values($argv)), new Output($stream));
+        return new InstallCommand($this->project)->run(Arguments::parse(array_values($argv)), new Output($stream));
     }
 }

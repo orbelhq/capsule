@@ -40,7 +40,7 @@ Your API answers on http://localhost:8000.
 
 | Option | Values | Default |
 | --- | --- | --- |
-| `--php` | `8.2`, `8.3`, `8.4`, `8.5` | `8.4` |
+| `--php` | `8.4`, `8.5` | `8.4` |
 | `--with` | `postgres`, `mysql`, `redis`, separated by commas | none |
 | `--json` | Machine-readable output | off |
 
