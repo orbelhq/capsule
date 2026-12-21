@@ -5,6 +5,11 @@ All notable changes to `orbel/capsule` are documented here, following
 
 ## [Unreleased]
 
+### Changed
+
+- Also installs with `orbel/framework` 2.x (`^1.2 || ^2.0`): `capsule:install` uses only `Command`, `Arguments` and
+  `Output`, whose positional calls are the same in 2.0.
+
 ## [1.2.0] - 2026-12-21
 
 With `orbel/framework` 1.2.
