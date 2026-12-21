@@ -17,7 +17,8 @@
 
 Capsule is the Docker environment of [Orbel](https://github.com/orbelhq/php-framework) projects.
 One command picks your PHP version and adds the services you need, such as PostgreSQL, MySQL or Redis.
-Docker is the only thing to install on your machine.
+Docker is the only thing to install on your machine. The guide is on
+[orbelhq.com](https://orbelhq.com/php/1.x/docker).
 
 ## Getting Started
 
