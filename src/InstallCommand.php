@@ -19,6 +19,9 @@ final readonly class InstallCommand implements Command
 
     private const array SERVICES = ['postgres', 'mysql', 'redis'];
 
+    /** A project has one database: `DB_CONNECTION` and `DB_HOST` name a single server. */
+    private const array DATABASES = ['postgres', 'mysql'];
+
     public function __construct(private string $basePath) {}
 
     #[Override]
@@ -30,7 +33,7 @@ final readonly class InstallCommand implements Command
     #[Override]
     public function description(): string
     {
-        return 'Write compose.yaml: --php=8.4|8.5, --with=postgres,mysql,redis';
+        return 'Write compose.yaml: --php=8.4|8.5, --with=postgres|mysql,redis';
     }
 
     #[Override]
@@ -38,7 +41,7 @@ final readonly class InstallCommand implements Command
     {
         $php = $this->option($arguments, 'php', '8.4');
         $with = explode(',', $this->option($arguments, 'with', ''));
-        $services = array_values(array_filter($with, static fn(string $service): bool => $service !== ''));
+        $services = array_values(array_unique(array_filter($with, static fn(string $name): bool => $name !== '')));
         $this->validate($php, $services);
 
         file_put_contents($this->basePath . '/compose.yaml', Compose::render($services));
@@ -83,6 +86,10 @@ final readonly class InstallCommand implements Command
             $known = implode(', ', self::SERVICES);
 
             throw new InvalidArgumentException(sprintf('Unknown service "%s"; use %s.', $names, $known));
+        }
+
+        if (count(array_intersect($services, self::DATABASES)) > 1) {
+            throw new InvalidArgumentException('A project has one database: choose postgres or mysql.');
         }
     }
 }

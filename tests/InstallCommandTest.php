@@ -155,6 +155,27 @@ final class InstallCommandTest extends TestCase
         $this->install('--php=7.4');
     }
 
+    public function testAServiceGivenTwiceIsWrittenOnce(): void
+    {
+        $this->install('--with=redis,redis');
+
+        $compose = (string) file_get_contents($this->project . '/compose.yaml');
+        self::assertSame(1, substr_count($compose, 'image: redis:'));
+        self::assertStringEndsWith("volumes:\n  redis:\n", $compose);
+    }
+
+    public function testTwoDatabasesAreRejectedBeforeAnyFileIsWritten(): void
+    {
+        try {
+            $this->install('--with=mysql,postgres');
+            self::fail('Two databases were accepted.');
+        } catch (InvalidArgumentException $error) {
+            self::assertSame('A project has one database: choose postgres or mysql.', $error->getMessage());
+        }
+
+        self::assertFileDoesNotExist($this->project . '/compose.yaml');
+    }
+
     public function testAnUnknownServiceIsRejected(): void
     {
         $this->expectException(InvalidArgumentException::class);
