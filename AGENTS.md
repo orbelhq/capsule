@@ -21,8 +21,8 @@ Dockerfile: `compose.yaml` points to `vendor/orbel/capsule/runtime/Dockerfile`.
 ## Add a service
 
 1. Add `stubs/<service>.yaml` with a named volume when it stores data.
-2. Add the name to `InstallCommand::SERVICES`, its keys to `Environment::keys()`, and the key that names its
-   container (its host) to `Environment::FOLLOWED`.
+2. Add the name to `InstallCommand::SERVICES`, and to `DATABASES` for a database, its keys to `Environment::keys()`,
+   and the key that names its container (its host) to `Environment::FOLLOWED`.
 3. Add a test in `tests/`, add the service to the table of `README.md`, then run `composer check`.
 
 ## Support a PHP version

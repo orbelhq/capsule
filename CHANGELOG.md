@@ -5,6 +5,13 @@ All notable changes to `orbel/capsule` are documented here, following
 
 ## [Unreleased]
 
+### Fixed
+
+- `capsule:install --with=redis,redis` writes the service once: the second one made a `compose.yaml` that Docker
+  refuses.
+- `capsule:install --with=postgres,mysql` is refused: `.env` names one database server, so the second one ran unused,
+  and both took the port of `DB_PORT`.
+
 ## [1.3.1] - 2026-12-22
 
 ### Fixed
