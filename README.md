@@ -45,7 +45,7 @@ Your API answers on http://localhost:8000.
 | Option | Values | Default |
 | --- | --- | --- |
 | `--php` | `8.4`, `8.5` | `8.4` |
-| `--with` | `postgres`, `mysql`, `redis`, separated by commas | none |
+| `--with` | `postgres` or `mysql`, and `redis`, separated by commas | none |
 | `--json` | Machine-readable output | off |
 
 Run the command again at any time to change the services: `compose.yaml` is written again.
