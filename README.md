@@ -13,12 +13,12 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="License"></a>
 </p>
 
-## About
+## About Capsule
 
 Capsule is the Docker environment of [Orbel](https://github.com/orbelhq/php-framework) projects.
 One command picks your PHP version and adds the services you need, such as PostgreSQL, MySQL or Redis.
 Docker is the only thing to install on your machine. The guide is on
-[orbelhq.com](https://orbelhq.com/php/1.x/docker).
+[orbelhq.com](https://orbelhq.com/php/2.x/docker).
 
 ## Getting Started
 
@@ -79,12 +79,13 @@ docker build -f vendor/orbel/capsule/runtime/Dockerfile --target prod --build-ar
 
 ## Contributing
 
-Thank you for considering contributing! Read [CONTRIBUTING.md](CONTRIBUTING.md). Questions and bugs go
-to the [issues of the core](https://github.com/orbelhq/php-framework/issues).
+Thank you for considering contributing to Orbel! Read the [contribution guide](CONTRIBUTING.md). Questions, bugs and
+ideas go to the [issues of php-framework](https://github.com/orbelhq/php-framework/issues), whatever the tool.
 
 ## Code of Conduct
 
-Please read and respect the [Code of Conduct](https://github.com/orbelhq/.github/blob/main/CODE_OF_CONDUCT.md).
+To keep the Orbel community welcoming to all, please read and respect the
+[Code of Conduct](https://github.com/orbelhq/.github/blob/main/CODE_OF_CONDUCT.md).
 
 ## Security Vulnerabilities
 
@@ -93,4 +94,4 @@ Please do not open a public issue for a security problem: follow the
 
 ## License
 
-Open source software licensed under the [MIT license](LICENSE).
+Orbel is open source software licensed under the [MIT license](LICENSE).
