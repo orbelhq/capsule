@@ -36,8 +36,11 @@ Your API answers on http://localhost:8000.
 
 - It writes `compose.yaml` with the `api` service, FrankenPHP in worker mode with your code mounted and
   reloaded on every change, plus the services you asked for.
-- It adds the matching keys to `.env` and `.env.example` (`PHP_VERSION`, `DB_*`, `REDIS_HOST`) and
-  leaves your other keys untouched.
+- It adds the matching keys to `.env` and `.env.example` (`PHP_VERSION`, `DB_*`, `REDIS_HOST`). `PHP_VERSION`,
+  `DB_CONNECTION`, `DB_HOST` and `REDIS_HOST` follow the services of this run; `DB_DATABASE` too when the file names
+  no database server (`DB_CONNECTION` absent or `sqlite`). The keys of a service you no longer ask for stay: remove
+  them yourself. Your password, your user, the name of your database on a server and your other keys stay as they
+  are.
 
 | Option | Values | Default |
 | --- | --- | --- |

@@ -9,6 +9,7 @@ use Orbel\Capsule\InstallCommand;
 use Orbel\Console\Arguments;
 use Orbel\Console\Output;
 use Override;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class InstallCommandTest extends TestCase
@@ -59,6 +60,64 @@ final class InstallCommandTest extends TestCase
         self::assertStringContainsString("DB_PASSWORD=mine\n", $env);
         self::assertStringContainsString("DB_HOST=postgres\n", $env);
         self::assertStringNotContainsString('PHP_VERSION=8.4', $env);
+    }
+
+    public function testAnotherDatabaseReplacesTheConnectionAndKeepsTheProjectValues(): void
+    {
+        file_put_contents($this->project . '/.env.example', "APP_ENV=local\n");
+        $this->install('--with=postgres');
+        $this->install('--with=mysql');
+
+        $env = (string) file_get_contents($this->project . '/.env');
+        $example = (string) file_get_contents($this->project . '/.env.example');
+        self::assertStringContainsString("DB_CONNECTION=mysql\nDB_HOST=mysql\nDB_DATABASE=orbel\n", $env);
+        self::assertStringContainsString("DB_PASSWORD=mine\n", $env);
+        self::assertStringNotContainsString('postgres', $env . $example);
+        self::assertStringContainsString("DB_CONNECTION=mysql\nDB_HOST=mysql\n", $example);
+        self::assertMatchesRegularExpression('/^DB_PASSWORD=$/m', $example);
+    }
+
+    public function testTheHostOfRedisFollowsTheRun(): void
+    {
+        file_put_contents($this->project . '/.env', "REDIS_HOST=10.0.0.5\n");
+        $this->install('--with=redis');
+
+        self::assertStringStartsWith("REDIS_HOST=redis\n", (string) file_get_contents($this->project . '/.env'));
+    }
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function sqliteFiles(): array
+    {
+        return [
+            'sqlite' => ["DB_CONNECTION=sqlite\nDB_DATABASE=storage/app.sqlite\n"],
+            'quoted' => ["DB_CONNECTION=\"sqlite\"\nDB_DATABASE=storage/app.sqlite\n"],
+            'no connection' => ["DB_DATABASE=storage/app.sqlite\n"],
+        ];
+    }
+
+    #[DataProvider('sqliteFiles')]
+    public function testADatabaseServerTakesThePlaceOfASqliteFile(string $env): void
+    {
+        file_put_contents($this->project . '/.env', $env);
+        $this->install('--with=postgres');
+
+        $written = (string) file_get_contents($this->project . '/.env');
+        self::assertStringContainsString("DB_CONNECTION=postgres\n", $written);
+        self::assertStringContainsString("DB_DATABASE=orbel\n", $written);
+        self::assertStringNotContainsString('app.sqlite', $written);
+    }
+
+    public function testTheNameOfTheDatabaseOfAServerIsKept(): void
+    {
+        file_put_contents($this->project . '/.env', "DB_CONNECTION=postgres\nDB_DATABASE=shop\n");
+        $this->install('--with=mysql');
+
+        self::assertStringStartsWith(
+            "DB_CONNECTION=mysql\nDB_DATABASE=shop\n",
+            (string) file_get_contents($this->project . '/.env'),
+        );
     }
 
     public function testANewDatabaseGetsARandomPassword(): void
