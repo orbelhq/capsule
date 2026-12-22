@@ -9,7 +9,7 @@ keys for the chosen PHP version and services.
 | --- | --- |
 | `src/InstallCommand.php` | The `capsule:install` command: reads `--php` and `--with`, validates them, writes the files |
 | `src/Compose.php` | Builds `compose.yaml`: the `api` stub, then each chosen service and its named volume |
-| `src/Environment.php` | Lists the `.env` keys of a PHP version and its services, and appends the missing ones |
+| `src/Environment.php` | Lists the `.env` keys of a PHP version and its services, appends the missing ones and points the ones that name a container to this run |
 | `stubs/<service>.yaml` | One compose service per file (`api`, `postgres`, `mysql`, `redis`), copied as is |
 | `runtime/Dockerfile` | The FrankenPHP image used by the `api` service: targets `dev` and `prod`, version from `PHP_VERSION` |
 | `tests/InstallCommandTest.php` | Runs the command in a temporary project and reads the written files |
@@ -21,7 +21,8 @@ Dockerfile: `compose.yaml` points to `vendor/orbel/capsule/runtime/Dockerfile`.
 ## Add a service
 
 1. Add `stubs/<service>.yaml` with a named volume when it stores data.
-2. Add the name to `InstallCommand::SERVICES` and its keys to `Environment::keys()`.
+2. Add the name to `InstallCommand::SERVICES`, its keys to `Environment::keys()`, and the key that names its
+   container (its host) to `Environment::FOLLOWED`.
 3. Add a test in `tests/`, add the service to the table of `README.md`, then run `composer check`.
 
 ## Support a PHP version

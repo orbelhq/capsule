@@ -5,6 +5,17 @@ All notable changes to `orbel/capsule` are documented here, following
 
 ## [Unreleased]
 
+### Fixed
+
+- `capsule:install --with=mysql` after `--with=postgres` points `.env` to MySQL: `DB_CONNECTION`, `DB_HOST` and
+  `REDIS_HOST` follow the services of the run, like `PHP_VERSION`, where they kept `postgres`. A SQLite path in
+  `DB_DATABASE` is replaced by `orbel`: it was kept as the name of the server's database.
+
+### Changed
+
+- A `DB_HOST` or `REDIS_HOST` set by hand, such as `db.internal`, is replaced by the name of the container when
+  `capsule:install` installs that service.
+
 ## [1.3.0] - 2026-12-21
 
 With `orbel/framework` 1.2 or 2.x.
