@@ -5,6 +5,10 @@ All notable changes to `orbel/capsule` are documented here, following
 
 ## [Unreleased]
 
+### Added
+
+- Accepts `orbel/framework` 3.x, next to 1.2 and 2.x.
+
 ### Fixed
 
 - `capsule:install --with=redis,redis` writes the service once: the second one made a `compose.yaml` that Docker
