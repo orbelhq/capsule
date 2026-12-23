@@ -1,9 +1,11 @@
+# For your editor, which runs PHPStan by itself: `orbel check` applies its own level, rules and paths.
 includes:
     - vendor/phpstan/phpstan-strict-rules/rules.neon
+    - vendor/orbel/framework/extension.neon
 
 parameters:
     level: max
+    checkMissingOverrideMethodAttribute: true
     paths:
         - src
         - tests
-    treatPhpDocTypesAsCertain: false
