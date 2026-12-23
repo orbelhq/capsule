@@ -2,7 +2,7 @@
 
 ## Checklist
 
-- [ ] Targets the default branch `1.x`, or `main` for a breaking change
+- [ ] Targets the default branch `3.x`, or `main` for a breaking change
 - [ ] One commit only, following Conventional Commits
 - [ ] Style, PHPStan and tests pass (`composer check`)
 - [ ] Tests cover the change
