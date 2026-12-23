@@ -5,6 +5,10 @@ All notable changes to `orbel/capsule` are documented here, following
 
 ## [Unreleased]
 
+## [3.0.0-rc.1] - 2026-12-23
+
+The number follows the one of `orbel/framework`, whose 3.0 it needs: there is no 2.x.
+
 ### Added
 
 - PostgreSQL and MySQL start with a second database, `orbel_test`, which the tests of the project erase. A volume that
@@ -141,7 +145,8 @@ The first stable version, with `orbel/framework` 1.0.
 - PostgreSQL 17, MySQL 8.4 and Redis 7 services.
 - Requires `orbel/framework` ^0.2, which runs the commands declared by installed packages.
 
-[Unreleased]: https://github.com/orbelhq/capsule/compare/v1.3.1...HEAD
+[Unreleased]: https://github.com/orbelhq/capsule/compare/v3.0.0-rc.1...HEAD
+[3.0.0-rc.1]: https://github.com/orbelhq/capsule/compare/v1.3.1...v3.0.0-rc.1
 [1.3.1]: https://github.com/orbelhq/capsule/compare/v1.3.0...v1.3.1
 [1.3.0]: https://github.com/orbelhq/capsule/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/orbelhq/capsule/compare/v1.0.0...v1.2.0
