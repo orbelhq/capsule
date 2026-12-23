@@ -5,6 +5,11 @@ All notable changes to `orbel/capsule` are documented here, following
 
 ## [Unreleased]
 
+### Added
+
+- PostgreSQL and MySQL start with a second database, `orbel_test`, which the tests of the project erase. A volume that
+  exists already does not have it: README.md gives the command that creates it.
+
 ### Changed
 
 - **Breaking:** requires `orbel/framework` 3.0. A project on 1.2 or 2.x keeps Capsule 1.3.

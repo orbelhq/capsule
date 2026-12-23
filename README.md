@@ -60,6 +60,18 @@ Run the command again at any time to change the services: `compose.yaml` is writ
 Data is kept in Docker volumes, so it survives a restart. The host `postgres` or `mysql` is known inside the containers
 only, so create the tables from there: `docker compose exec api php orbel migrate`.
 
+### The database of the tests
+
+A new volume of PostgreSQL or MySQL holds two databases: `orbel`, for the API, and `orbel_test`, which `orbel check` erases
+before each test. Run the tests from the container: `docker compose exec api php orbel check`.
+
+A volume that an older Capsule created has only the first one. Add the other, once:
+
+```bash
+docker compose exec -T postgres psql -U orbel < vendor/orbel/capsule/runtime/postgres.sql
+docker compose exec -T mysql sh -c 'mysql -p"$MYSQL_ROOT_PASSWORD"' < vendor/orbel/capsule/runtime/mysql.sql
+```
+
 ## Changing the PHP Version
 
 Set `PHP_VERSION` in `.env`, then rebuild the image:
