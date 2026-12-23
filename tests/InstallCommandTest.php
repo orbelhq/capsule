@@ -9,7 +9,6 @@ use Orbel\Capsule\InstallCommand;
 use Orbel\Console\Arguments;
 use Orbel\Console\Output;
 use Override;
-use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class InstallCommandTest extends TestCase
@@ -58,7 +57,7 @@ final class InstallCommandTest extends TestCase
         $env = (string) file_get_contents($this->project . '/.env');
         self::assertStringContainsString("PHP_VERSION=8.5\n", $env);
         self::assertStringContainsString("DB_PASSWORD=mine\n", $env);
-        self::assertStringContainsString("DB_HOST=postgres\n", $env);
+        self::assertStringContainsString("DATABASE_URL=postgres://orbel:mine@postgres/orbel\n", $env);
         self::assertStringNotContainsString('PHP_VERSION=8.4', $env);
     }
 
@@ -70,10 +69,10 @@ final class InstallCommandTest extends TestCase
 
         $env = (string) file_get_contents($this->project . '/.env');
         $example = (string) file_get_contents($this->project . '/.env.example');
-        self::assertStringContainsString("DB_CONNECTION=mysql\nDB_HOST=mysql\nDB_DATABASE=orbel\n", $env);
+        self::assertStringContainsString("DATABASE_URL=mysql://orbel:mine@mysql/orbel\n", $env);
         self::assertStringContainsString("DB_PASSWORD=mine\n", $env);
         self::assertStringNotContainsString('postgres', $env . $example);
-        self::assertStringContainsString("DB_CONNECTION=mysql\nDB_HOST=mysql\n", $example);
+        self::assertStringContainsString("DATABASE_URL=mysql://orbel:@mysql/orbel\n", $example);
         self::assertMatchesRegularExpression('/^DB_PASSWORD=$/m', $example);
     }
 
@@ -85,39 +84,24 @@ final class InstallCommandTest extends TestCase
         self::assertStringStartsWith("REDIS_HOST=redis\n", (string) file_get_contents($this->project . '/.env'));
     }
 
-    /**
-     * @return array<string, array{string}>
-     */
-    public static function sqliteFiles(): array
+    public function testADatabaseServerTakesThePlaceOfTheSqliteFile(): void
     {
-        return [
-            'sqlite' => ["DB_CONNECTION=sqlite\nDB_DATABASE=storage/app.sqlite\n"],
-            'quoted' => ["DB_CONNECTION=\"sqlite\"\nDB_DATABASE=storage/app.sqlite\n"],
-            'no connection' => ["DB_DATABASE=storage/app.sqlite\n"],
-        ];
-    }
-
-    #[DataProvider('sqliteFiles')]
-    public function testADatabaseServerTakesThePlaceOfASqliteFile(string $env): void
-    {
-        file_put_contents($this->project . '/.env', $env);
+        file_put_contents($this->project . '/.env', "DATABASE_URL=sqlite:storage/app.sqlite\nDB_PASSWORD=a@b/c\n");
         $this->install('--with=postgres');
 
-        $written = (string) file_get_contents($this->project . '/.env');
-        self::assertStringContainsString("DB_CONNECTION=postgres\n", $written);
-        self::assertStringContainsString("DB_DATABASE=orbel\n", $written);
-        self::assertStringNotContainsString('app.sqlite', $written);
-    }
-
-    public function testTheNameOfTheDatabaseOfAServerIsKept(): void
-    {
-        file_put_contents($this->project . '/.env', "DB_CONNECTION=postgres\nDB_DATABASE=shop\n");
-        $this->install('--with=mysql');
-
         self::assertStringStartsWith(
-            "DB_CONNECTION=mysql\nDB_DATABASE=shop\n",
+            "DATABASE_URL=postgres://orbel:a%40b%2Fc@postgres/orbel\nDB_PASSWORD=a@b/c\n",
             (string) file_get_contents($this->project . '/.env'),
         );
+    }
+
+    public function testAnEmptyPasswordIsReplaced(): void
+    {
+        file_put_contents($this->project . '/.env', "DB_PASSWORD=\n");
+        $this->install('--with=postgres');
+
+        $env = (string) file_get_contents($this->project . '/.env');
+        self::assertMatchesRegularExpression('/^DB_PASSWORD=[0-9a-f]{32}$/m', $env);
     }
 
     public function testANewDatabaseGetsARandomPassword(): void
@@ -126,7 +110,10 @@ final class InstallCommandTest extends TestCase
         $this->install('--with=mysql');
 
         $env = (string) file_get_contents($this->project . '/.env');
-        self::assertMatchesRegularExpression('/^DB_PASSWORD=[0-9a-f]{32}$/m', $env);
+        self::assertMatchesRegularExpression(
+            '~^DB_PASSWORD=([0-9a-f]{32})\nDATABASE_URL=mysql://orbel:\1@mysql/orbel$~m',
+            $env,
+        );
     }
 
     public function testTheExampleFileNamesThePasswordWithoutGivingIt(): void
@@ -135,7 +122,7 @@ final class InstallCommandTest extends TestCase
         $this->install('--with=postgres');
 
         $example = (string) file_get_contents($this->project . '/.env.example');
-        self::assertStringContainsString("DB_HOST=postgres\n", $example);
+        self::assertStringContainsString("DATABASE_URL=postgres://orbel:@postgres/orbel\n", $example);
         self::assertMatchesRegularExpression('/^DB_PASSWORD=$/m', $example);
     }
 
