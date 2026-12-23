@@ -8,22 +8,26 @@ use InvalidArgumentException;
 use Orbel\Capsule\InstallCommand;
 use Orbel\Console\Arguments;
 use Orbel\Console\Output;
+use Override;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 
 final class InstallCommandTest extends TestCase
 {
     private string $project;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->project = sys_get_temp_dir() . '/orbel-capsule-' . bin2hex(random_bytes(4));
         mkdir($this->project);
-        file_put_contents($this->project . '/.env', "APP_ENV=local\nPHP_VERSION=8.2\nDB_PASSWORD=mine\n");
+        file_put_contents($this->project . '/.env', "APP_ENV=local\nPHP_VERSION=8.4\nDB_PASSWORD=mine\n");
     }
 
+    #[Override]
     protected function tearDown(): void
     {
-        foreach (['compose.yaml', '.env'] as $file) {
+        foreach (['compose.yaml', '.env', '.env.example'] as $file) {
             if (is_file($this->project . '/' . $file)) {
                 unlink($this->project . '/' . $file);
             }
@@ -32,19 +36,33 @@ final class InstallCommandTest extends TestCase
         rmdir($this->project);
     }
 
-    public function testItWritesTheApiAndTheChosenServices(): void
+    public function testItWritesTheApiAndTheChosenDatabase(): void
     {
-        $exitCode = $this->install('--php=8.5', '--with=postgres,redis');
+        $exitCode = $this->install('--php=8.5', '--with=postgres');
 
         $compose = (string) file_get_contents($this->project . '/compose.yaml');
         self::assertSame(0, $exitCode);
         self::assertStringContainsString('PHP_VERSION: ${PHP_VERSION:-8.4}', $compose);
         self::assertStringContainsString('image: postgres:', $compose);
-        self::assertStringContainsString('image: redis:', $compose);
         self::assertStringNotContainsString('mysql', $compose);
-        self::assertStringEndsWith("volumes:\n  postgres:\n  redis:\n", $compose);
+        self::assertStringNotContainsString('dockerfile:', $compose);
+        self::assertStringEndsWith("volumes:\n  postgres:\n", $compose);
         self::assertStringContainsString('"127.0.0.1:${DB_PORT:-5432}:5432"', $compose);
         self::assertStringNotContainsString('- "${', $compose);
+    }
+
+    #[TestWith(['postgres'])]
+    #[TestWith(['mysql'])]
+    public function testADatabaseServerCreatesTheDatabaseOfTheTests(string $service): void
+    {
+        $this->install('--with=' . $service);
+
+        $script = sprintf('runtime/%s.sql', $service);
+        self::assertFileExists(dirname(__DIR__) . '/' . $script);
+        self::assertStringContainsString(
+            sprintf("- ./vendor/orbel/capsule/%s:/docker-entrypoint-initdb.d/tests.sql:ro\n", $script),
+            (string) file_get_contents($this->project . '/compose.yaml'),
+        );
     }
 
     public function testItSetsThePhpVersionAndKeepsTheProjectValues(): void
@@ -54,8 +72,43 @@ final class InstallCommandTest extends TestCase
         $env = (string) file_get_contents($this->project . '/.env');
         self::assertStringContainsString("PHP_VERSION=8.5\n", $env);
         self::assertStringContainsString("DB_PASSWORD=mine\n", $env);
-        self::assertStringContainsString("DB_HOST=postgres\n", $env);
-        self::assertStringNotContainsString('PHP_VERSION=8.2', $env);
+        self::assertStringContainsString("DATABASE_URL=postgres://orbel:mine@postgres/orbel\n", $env);
+        self::assertStringNotContainsString('PHP_VERSION=8.4', $env);
+    }
+
+    public function testAnotherDatabaseReplacesTheConnectionAndKeepsTheProjectValues(): void
+    {
+        file_put_contents($this->project . '/.env.example', "APP_ENV=local\n");
+        $this->install('--with=postgres');
+        $this->install('--with=mysql');
+
+        $env = (string) file_get_contents($this->project . '/.env');
+        $example = (string) file_get_contents($this->project . '/.env.example');
+        self::assertStringContainsString("DATABASE_URL=mysql://orbel:mine@mysql/orbel\n", $env);
+        self::assertStringContainsString("DB_PASSWORD=mine\n", $env);
+        self::assertStringNotContainsString('postgres', $env . $example);
+        self::assertStringContainsString("DATABASE_URL=mysql://orbel:@mysql/orbel\n", $example);
+        self::assertMatchesRegularExpression('/^DB_PASSWORD=$/m', $example);
+    }
+
+    public function testADatabaseServerTakesThePlaceOfTheSqliteFile(): void
+    {
+        file_put_contents($this->project . '/.env', "DATABASE_URL=sqlite:storage/app.sqlite\nDB_PASSWORD=a@b/c\n");
+        $this->install('--with=postgres');
+
+        self::assertStringStartsWith(
+            "DATABASE_URL=postgres://orbel:a%40b%2Fc@postgres/orbel\nDB_PASSWORD=a@b/c\n",
+            (string) file_get_contents($this->project . '/.env'),
+        );
+    }
+
+    public function testAnEmptyPasswordIsReplaced(): void
+    {
+        file_put_contents($this->project . '/.env', "DB_PASSWORD=\n");
+        $this->install('--with=postgres');
+
+        $env = (string) file_get_contents($this->project . '/.env');
+        self::assertMatchesRegularExpression('/^DB_PASSWORD=[0-9a-f]{32}$/m', $env);
     }
 
     public function testANewDatabaseGetsARandomPassword(): void
@@ -64,10 +117,23 @@ final class InstallCommandTest extends TestCase
         $this->install('--with=mysql');
 
         $env = (string) file_get_contents($this->project . '/.env');
-        self::assertMatchesRegularExpression('/^DB_PASSWORD=[0-9a-f]{32}$/m', $env);
+        self::assertMatchesRegularExpression(
+            '~^DB_PASSWORD=([0-9a-f]{32})\nDATABASE_URL=mysql://orbel:\1@mysql/orbel$~m',
+            $env,
+        );
     }
 
-    public function testWithoutServicesOnlyTheApiIsWritten(): void
+    public function testTheExampleFileNamesThePasswordWithoutGivingIt(): void
+    {
+        file_put_contents($this->project . '/.env.example', "APP_ENV=local\n");
+        $this->install('--with=postgres');
+
+        $example = (string) file_get_contents($this->project . '/.env.example');
+        self::assertStringContainsString("DATABASE_URL=postgres://orbel:@postgres/orbel\n", $example);
+        self::assertMatchesRegularExpression('/^DB_PASSWORD=$/m', $example);
+    }
+
+    public function testWithoutADatabaseOnlyTheApiIsWritten(): void
     {
         $this->install();
 
@@ -83,10 +149,22 @@ final class InstallCommandTest extends TestCase
         $this->install('--php=7.4');
     }
 
-    public function testAnUnknownServiceIsRejected(): void
+    public function testTwoDatabasesAreRejectedBeforeAnyFileIsWritten(): void
+    {
+        try {
+            $this->install('--with=mysql,postgres');
+            self::fail('Two databases were accepted.');
+        } catch (InvalidArgumentException $error) {
+            self::assertSame('Unknown database "mysql,postgres"; use one, postgres or mysql.', $error->getMessage());
+        }
+
+        self::assertFileDoesNotExist($this->project . '/compose.yaml');
+    }
+
+    public function testAnUnknownDatabaseIsRejected(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Unknown service "mongo"');
+        $this->expectExceptionMessage('Unknown database "mongo"');
 
         $this->install('--with=mongo');
     }
@@ -96,6 +174,6 @@ final class InstallCommandTest extends TestCase
         $stream = fopen('php://memory', 'w+');
         self::assertNotFalse($stream);
 
-        return (new InstallCommand($this->project))->run(Arguments::parse(array_values($argv)), new Output($stream));
+        return new InstallCommand($this->project)->run(Arguments::parse(array_values($argv)), new Output($stream));
     }
 }

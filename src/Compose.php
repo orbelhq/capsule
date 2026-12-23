@@ -5,28 +5,20 @@ declare(strict_types=1);
 namespace Orbel\Capsule;
 
 /**
- * Builds compose.yaml from the stubs: the API, then each chosen service and its volume.
+ * Builds compose.yaml from the stubs: the API, then the chosen database and its volume.
  */
 final class Compose
 {
     /**
-     * @param list<string> $services
+     * @param string $database the name of a stub, or nothing for the API alone
      */
-    public static function render(array $services): string
+    public static function render(string $database): string
     {
-        $yaml = "services:\n" . self::stub('api');
+        $api = "services:\n" . self::stub('api');
 
-        foreach ($services as $service) {
-            $yaml .= "\n" . self::stub($service);
-        }
-
-        if ($services === []) {
-            return $yaml;
-        }
-
-        $volumes = array_map(static fn(string $service): string => "  {$service}:\n", $services);
-
-        return $yaml . "\nvolumes:\n" . implode('', $volumes);
+        return $database === ''
+            ? $api
+            : $api . "\n" . self::stub($database) . "\nvolumes:\n  {$database}:\n";
     }
 
     private static function stub(string $name): string

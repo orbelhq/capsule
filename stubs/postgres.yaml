@@ -3,8 +3,9 @@
     ports:
       - "127.0.0.1:${DB_PORT:-5432}:5432"
     environment:
-      POSTGRES_DB: ${DB_DATABASE:-orbel}
-      POSTGRES_USER: ${DB_USERNAME:-orbel}
+      POSTGRES_DB: orbel
+      POSTGRES_USER: orbel
       POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
     volumes:
       - postgres:/var/lib/postgresql/data
+      - ./vendor/orbel/capsule/runtime/postgres.sql:/docker-entrypoint-initdb.d/tests.sql:ro
