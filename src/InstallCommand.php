@@ -11,7 +11,7 @@ use Orbel\Console\Output;
 use Override;
 
 /**
- * `orbel capsule:install --php=8.4 --with=postgres,redis` writes compose.yaml and the matching .env keys.
+ * `orbel capsule install --php=8.4 --with=postgres,redis` writes compose.yaml and the matching .env keys.
  */
 final readonly class InstallCommand implements Command
 {
@@ -19,15 +19,15 @@ final readonly class InstallCommand implements Command
 
     private const array SERVICES = ['postgres', 'mysql', 'redis'];
 
-    /** A project has one database: `DB_CONNECTION` and `DB_HOST` name a single server. */
-    private const array DATABASES = ['postgres', 'mysql'];
+    /** A project has one database: `DATABASE_URL` names a single server. */
+    public const array DATABASES = ['postgres', 'mysql'];
 
     public function __construct(private string $basePath) {}
 
     #[Override]
     public function name(): string
     {
-        return 'capsule:install';
+        return 'capsule install';
     }
 
     #[Override]
@@ -45,11 +45,11 @@ final readonly class InstallCommand implements Command
         $this->validate($php, $services);
 
         file_put_contents($this->basePath . '/compose.yaml', Compose::render($services));
-        $env = Environment::keys($php, $services);
 
-        Environment::merge($this->basePath . '/.env', $env);
+        $file = $this->basePath . '/.env';
+        Environment::merge($file, Environment::keys($php, $services, Environment::password($file)));
         // .env.example is committed: it names the password without giving it.
-        Environment::merge($this->basePath . '/.env.example', array_intersect_key(['DB_PASSWORD' => ''], $env) + $env);
+        Environment::merge($file . '.example', Environment::keys($php, $services, ''));
 
         $text = sprintf(
             'compose.yaml written for PHP %s%s. Start it with: orbel up',

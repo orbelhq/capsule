@@ -1,13 +1,13 @@
 # AGENTS.md
 
-`orbel/capsule` adds `orbel capsule:install` to Orbel projects: it writes `compose.yaml` and the `.env`
+`orbel/capsule` adds `orbel capsule install` to Orbel projects: it writes `compose.yaml` and the `.env`
 keys for the chosen PHP version and services.
 
 ## Layout
 
 | Path | Role |
 | --- | --- |
-| `src/InstallCommand.php` | The `capsule:install` command: reads `--php` and `--with`, validates them, writes the files |
+| `src/InstallCommand.php` | The `capsule install` command: reads `--php` and `--with`, validates them, writes the files |
 | `src/Compose.php` | Builds `compose.yaml`: the `api` stub, then each chosen service and its named volume |
 | `src/Environment.php` | Lists the `.env` keys of a PHP version and its services, appends the missing ones and points the ones that name a container to this run |
 | `stubs/<service>.yaml` | One compose service per file (`api`, `postgres`, `mysql`, `redis`), copied as is |
@@ -43,7 +43,7 @@ In a project created from `orbel/php`, point Composer to your clone, then run th
 ```bash
 composer config repositories.capsule path ../capsule
 composer require orbel/capsule:@dev --dev
-orbel capsule:install --with=postgres && orbel up
+orbel capsule install --with=postgres && orbel up
 ```
 
 ## Rules

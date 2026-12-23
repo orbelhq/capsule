@@ -26,21 +26,20 @@ Install Capsule in your project, describe your environment, then start it:
 
 ```bash
 composer require orbel/capsule --dev
-orbel capsule:install --php=8.4 --with=postgres,redis
+orbel capsule install --php=8.4 --with=postgres,redis
 orbel up
 ```
 
 Your API answers on http://localhost:8000.
 
-## What `capsule:install` Does
+## What `capsule install` Does
 
 - It writes `compose.yaml` with the `api` service, FrankenPHP in worker mode with your code mounted and
   reloaded on every change, plus the services you asked for.
-- It adds the matching keys to `.env` and `.env.example` (`PHP_VERSION`, `DB_*`, `REDIS_HOST`). `PHP_VERSION`,
-  `DB_CONNECTION`, `DB_HOST` and `REDIS_HOST` follow the services of this run; `DB_DATABASE` too when the file names
-  no database server (`DB_CONNECTION` absent or `sqlite`). The keys of a service you no longer ask for stay: remove
-  them yourself. Your password, your user, the name of your database on a server and your other keys stay as they
-  are.
+- It adds the matching keys to `.env` and `.env.example`: `PHP_VERSION`, `DATABASE_URL` and `DB_PASSWORD` for a database,
+  `REDIS_HOST` for Redis. `PHP_VERSION`, `DATABASE_URL` and `REDIS_HOST` follow the services of this run. The keys of a
+  service you no longer ask for stay: remove them yourself. Your password and your other keys stay as they are, and
+  `.env.example` never holds the password.
 
 | Option | Values | Default |
 | --- | --- | --- |
@@ -58,7 +57,8 @@ Run the command again at any time to change the services: `compose.yaml` is writ
 | MySQL | `mysql:8.4` | host `mysql`, port 3306 |
 | Redis | `redis:7-alpine` | host `redis`, port 6379 |
 
-Data is kept in Docker volumes, so it survives a restart.
+Data is kept in Docker volumes, so it survives a restart. The host `postgres` or `mysql` is known inside the containers
+only, so create the tables from there: `docker compose exec api php orbel migrate`.
 
 ## Changing the PHP Version
 

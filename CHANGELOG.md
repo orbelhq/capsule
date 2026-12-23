@@ -5,9 +5,13 @@ All notable changes to `orbel/capsule` are documented here, following
 
 ## [Unreleased]
 
-### Added
+### Changed
 
-- Accepts `orbel/framework` 3.x, next to 1.2 and 2.x.
+- **Breaking:** requires `orbel/framework` 3.0. A project on 1.2 or 2.x keeps Capsule 1.3.
+- The command is `orbel capsule install`, in words like the others.
+- `capsule install --with=postgres` or `--with=mysql` writes one setting, `DATABASE_URL`, which follows the service of the
+  run, and `DB_PASSWORD`, which the container reads. The `DB_CONNECTION`, `DB_HOST`, `DB_DATABASE` and `DB_USERNAME` of an
+  earlier run are no longer read: remove them.
 
 ### Fixed
 
