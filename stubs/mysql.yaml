@@ -9,3 +9,4 @@
       MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
     volumes:
       - mysql:/var/lib/mysql
+      - ./vendor/orbel/capsule/runtime/mysql.sql:/docker-entrypoint-initdb.d/tests.sql:ro

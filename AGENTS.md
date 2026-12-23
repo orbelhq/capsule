@@ -12,6 +12,7 @@ keys for the chosen PHP version and services.
 | `src/Environment.php` | Lists the `.env` keys of a PHP version and its services, appends the missing ones and points the ones that name a container to this run |
 | `stubs/<service>.yaml` | One compose service per file (`api`, `postgres`, `mysql`, `redis`), copied as is |
 | `runtime/Dockerfile` | The FrankenPHP image used by the `api` service: targets `dev` and `prod`, version from `PHP_VERSION` |
+| `runtime/postgres.sql`, `runtime/mysql.sql` | Create the database of the tests, mounted in the service, which runs them on a new volume |
 | `tests/InstallCommandTest.php` | Runs the command in a temporary project and reads the written files |
 
 The core finds the command without any code in it: `composer.json` lists the class under

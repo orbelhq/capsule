@@ -9,6 +9,7 @@ use Orbel\Capsule\InstallCommand;
 use Orbel\Console\Arguments;
 use Orbel\Console\Output;
 use Override;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 
 final class InstallCommandTest extends TestCase
@@ -48,6 +49,20 @@ final class InstallCommandTest extends TestCase
         self::assertStringEndsWith("volumes:\n  postgres:\n  redis:\n", $compose);
         self::assertStringContainsString('"127.0.0.1:${DB_PORT:-5432}:5432"', $compose);
         self::assertStringNotContainsString('- "${', $compose);
+    }
+
+    #[TestWith(['postgres'])]
+    #[TestWith(['mysql'])]
+    public function testADatabaseServerCreatesTheDatabaseOfTheTests(string $service): void
+    {
+        $this->install('--with=' . $service);
+
+        $script = sprintf('runtime/%s.sql', $service);
+        self::assertFileExists(dirname(__DIR__) . '/' . $script);
+        self::assertStringContainsString(
+            sprintf("- ./vendor/orbel/capsule/%s:/docker-entrypoint-initdb.d/tests.sql:ro\n", $script),
+            (string) file_get_contents($this->project . '/compose.yaml'),
+        );
     }
 
     public function testItSetsThePhpVersionAndKeepsTheProjectValues(): void

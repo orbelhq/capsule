@@ -8,3 +8,4 @@
       POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
     volumes:
       - postgres:/var/lib/postgresql/data
+      - ./vendor/orbel/capsule/runtime/postgres.sql:/docker-entrypoint-initdb.d/tests.sql:ro
