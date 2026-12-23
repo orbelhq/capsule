@@ -5,7 +5,7 @@ All notable changes to `orbel/capsule` are documented here, following
 
 ## [Unreleased]
 
-## [3.0.0-rc.1] - 2026-12-23
+## [3.0.0] - 2026-12-23
 
 The number follows the one of `orbel/framework`, whose 3.0 it needs: there is no 2.x.
 
@@ -19,7 +19,7 @@ The number follows the one of `orbel/framework`, whose 3.0 it needs: there is no
 - **Breaking:** requires `orbel/framework` 3.0. A project on 1.2 or 2.x keeps Capsule 1.3.
 - **Breaking:** the image is the `Dockerfile` of the project, which `orbel/php` 3.0 holds: `runtime/Dockerfile` is gone.
   A project made from an earlier version copies
-  [that one](https://github.com/orbelhq/php/blob/main/Dockerfile) to its root.
+  [that one](https://github.com/orbelhq/php/blob/3.x/Dockerfile) to its root.
 - **Breaking:** the answer of `--json` holds `database`, a name or `null`, in place of the list `services`.
 - `composer check` runs `orbel check`, then `composer audit`.
 - The command is `orbel capsule install`, in words like the others.
@@ -145,8 +145,8 @@ The first stable version, with `orbel/framework` 1.0.
 - PostgreSQL 17, MySQL 8.4 and Redis 7 services.
 - Requires `orbel/framework` ^0.2, which runs the commands declared by installed packages.
 
-[Unreleased]: https://github.com/orbelhq/capsule/compare/v3.0.0-rc.1...HEAD
-[3.0.0-rc.1]: https://github.com/orbelhq/capsule/compare/v1.3.1...v3.0.0-rc.1
+[Unreleased]: https://github.com/orbelhq/capsule/compare/v3.0.0...HEAD
+[3.0.0]: https://github.com/orbelhq/capsule/compare/v1.3.1...v3.0.0
 [1.3.1]: https://github.com/orbelhq/capsule/compare/v1.3.0...v1.3.1
 [1.3.0]: https://github.com/orbelhq/capsule/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/orbelhq/capsule/compare/v1.0.0...v1.2.0
