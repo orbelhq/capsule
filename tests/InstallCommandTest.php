@@ -47,8 +47,20 @@ final class InstallCommandTest extends TestCase
         self::assertStringNotContainsString('mysql', $compose);
         self::assertStringNotContainsString('dockerfile:', $compose);
         self::assertStringEndsWith("volumes:\n  postgres:\n", $compose);
-        self::assertStringContainsString('"127.0.0.1:${DB_PORT:-5432}:5432"', $compose);
-        self::assertStringNotContainsString('- "${', $compose);
+    }
+
+    #[TestWith(['postgres', 5432])]
+    #[TestWith(['mysql', 3306])]
+    public function testEveryPortIsOpenOnThisComputerOnly(string $service, int $port): void
+    {
+        $this->install('--with=' . $service);
+
+        $compose = (string) file_get_contents($this->project . '/compose.yaml');
+        preg_match_all('/ports:\n((?: +- .+\n)+)/', $compose, $ports);
+        self::assertSame([
+            "      - \"127.0.0.1:\${APP_PORT:-8000}:8000\"\n",
+            "      - \"127.0.0.1:\${DB_PORT:-{$port}}:{$port}\"\n",
+        ], $ports[1]);
     }
 
     #[TestWith(['postgres'])]

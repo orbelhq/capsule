@@ -5,6 +5,11 @@ All notable changes to `orbel/capsule` are documented here, following
 
 ## [Unreleased]
 
+### Changed
+
+- README.md says that the ports are open on this computer only, names the limits that the image of `orbel/php` 3.4 sets,
+  and tells how an earlier project gets them. `compose.yaml` is the same as in 3.0.0.
+
 ## [3.0.0] - 2026-12-23
 
 The number follows the one of `orbel/framework`, whose 3.0 it needs: there is no 2.x.

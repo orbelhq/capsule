@@ -59,6 +59,9 @@ Run the command again at any time to change the database: `compose.yaml` is writ
 Data is kept in Docker volumes, so it survives a restart. The host `postgres` or `mysql` is known inside the containers
 only, so create the tables from there: `docker compose exec api php orbel migrate`.
 
+The ports of the API and of the database are open on your computer only, at `127.0.0.1`: nobody on your network reaches
+them. `DB_PORT` in `.env` gives the database another one when a server of yours already takes 5432 or 3306.
+
 ### The database of the tests
 
 A new volume of PostgreSQL or MySQL holds two databases: `orbel`, for the API, and `orbel_test`, which `orbel check`
@@ -80,7 +83,19 @@ docker compose build api
 orbel up
 ```
 
-## Production Image
+## The Image
+
+Capsule holds no image: `orbel up` builds the `Dockerfile` of your project, so the limits of the server are the same on
+your computer and in production. That of `orbel/php` 3.4 refuses a body above 1 MiB with `413`, and gives up a read of
+MySQL after 8 seconds on the connections that your code opens itself. An API that takes files raises the first one in
+`.env`, such as `REQUEST_BODY_MAX=8MiB`, and the [limits of PHP](https://orbelhq.com/php/3.x/uploads) with it. The guide
+lists [the other limits](https://orbelhq.com/php/3.x/docker#going-to-production).
+
+A project made before 3.4 keeps its own `Dockerfile`. To get these limits, require `orbel/framework` `^3.4`, replace the
+file with [that one](https://github.com/orbelhq/php/blob/v3.4.0/Dockerfile), add again what you had changed in it, then
+run `docker compose build api`.
+
+### For Production
 
 The `Dockerfile` of your project has a `prod` target: it needs Capsule neither to build nor to run.
 
